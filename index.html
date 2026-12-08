@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>SPC control chart &amp; Cp/Cpk calculator · Open MSME</title>
+  <meta name="description" content="Paste subgroup measurements and get X-bar/R control charts, Cp, Cpk, Pp, Ppk and out-of-control flags per characteristic — free, in your browser, for small shops in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="SPC control chart &amp; Cp/Cpk calculator · Open MSME">
+  <meta property="og:description" content="X-bar/R charts, Cp/Cpk/Pp/Ppk and Nelson run tests for each critical characteristic, printable as a report.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">SPC &amp; Cpk</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero noprint">
+      <div class="wrap">
+        <div class="eyebrow">Manufacturing · India &amp; Philippines</div>
+        <h1>SPC control chart &amp; Cp/Cpk calculator</h1>
+        <p class="lede">Enter subgroup measurements for each critical characteristic and get live X-bar/R charts, Cp, Cpk, Pp and Ppk, and out-of-control flags — printable as a report for your customer.</p>
+        <div class="who">
+          <span class="pill">Machine shops &amp; component suppliers</span>
+          <span class="pill">Customer SPC &amp; IATF 16949 requests</span>
+          <span class="pill">Data stays in your browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="card filterbar noprint" aria-label="Characteristic">
+        <div class="reghead">
+          <h2>Characteristic</h2>
+          <div class="filters inline">
+            <div class="field">
+              <label for="c-pick">Working on</label>
+              <select id="c-pick"></select>
+            </div>
+          </div>
+          <div class="btnrow tight">
+            <button class="btn ghost small" id="c-new" type="button">New characteristic</button>
+            <button class="btn ghost small danger" id="c-del" type="button">Delete</button>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field"><label for="c-name">Name <span class="hint">part no. + feature</span></label><input type="text" id="c-name" maxlength="80" autocomplete="off" placeholder="BRK-101 bore diameter"></div>
+          <div class="row2">
+            <div class="field"><label for="c-unit">Unit</label><input type="text" id="c-unit" maxlength="12" autocomplete="off" placeholder="mm"></div>
+            <div class="field">
+              <label for="c-n">Subgroup size</label>
+              <select id="c-n"></select>
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="c-lsl">Lower spec limit (LSL) <span class="hint">blank if one-sided</span></label><input type="text" id="c-lsl" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="c-usl">Upper spec limit (USL) <span class="hint">blank if one-sided</span></label><input type="text" id="c-usl" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="c-data">Subgroups <span class="hint">one subgroup per line, in time order</span></label>
+          <textarea id="c-data" rows="10" wrap="off" spellcheck="false" placeholder="08:00  10.002 9.998 10.004 10.001 9.997&#10;09:00  10.000 10.003 9.996 10.002 9.999"></textarea>
+        </div>
+        <p class="fine">Separate readings with spaces, commas or tabs — you can paste rows straight from a spreadsheet. An optional first column that is not a number (time, date, lot) is used as the subgroup label. Header rows and lines starting with <code>#</code> are ignored.</p>
+        <div class="errors" id="c-errors" role="alert"></div>
+      </section>
+
+      <section class="card settings noprint"><details>
+        <summary>Run tests and capability targets</summary>
+        <p class="fine">Nelson's eight tests are applied to the X-bar chart; tests 1–3 also to the R chart. Customers' SPC manuals differ — switch tests off, or change the run and trend lengths, to match yours. Settings apply to every characteristic.</p>
+        <div class="rules" id="rules"></div>
+        <div class="row2">
+          <div class="field"><label for="s-run">Run length for test 2 <span class="hint">points on one side</span></label><input type="number" id="s-run" min="5" max="15" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="s-trend">Trend length for test 3 <span class="hint">points rising or falling</span></label><input type="number" id="s-trend" min="5" max="10" step="1" inputmode="numeric"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="s-cpk">Minimum Cpk <span class="hint">check your customer's requirement</span></label><input type="number" id="s-cpk" min="0" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="s-ppk">Minimum Ppk <span class="hint">check your customer's requirement</span></label><input type="number" id="s-ppk" min="0" step="0.01" inputmode="decimal"></div>
+        </div>
+        <div class="btnrow tight"><button class="btn ghost small" id="s-reset" type="button">Restore defaults</button></div>
+      </details></section>
+
+      <p class="empty noprint" id="empty" hidden>No measurements yet. Paste your subgroups above, or <button class="linkbtn" id="demo" type="button">load sample data</button> to try it.</p>
+
+      <section id="report" aria-live="polite">
+        <div class="reghead report-head">
+          <div>
+            <h2 id="r-title">—</h2>
+            <p class="fine" id="r-spec"></p>
+          </div>
+          <div class="btnrow tight noprint">
+            <button class="btn ghost small" id="csv" type="button">Export CSV</button>
+            <button class="btn ghost small" id="print" type="button">Print report</button>
+          </div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <ul class="warnings" id="warnings"></ul>
+        <div class="tiles" id="tiles"></div>
+
+        <section class="card">
+          <h2>X-bar chart <span class="hint">subgroup averages</span></h2>
+          <div class="chart" id="chart-x"></div>
+          <p class="fine" id="lim-x"></p>
+        </section>
+        <section class="card">
+          <h2>R chart <span class="hint">subgroup ranges</span></h2>
+          <div class="chart" id="chart-r"></div>
+          <p class="fine" id="lim-r"></p>
+        </section>
+
+        <section class="card">
+          <h2>Out-of-control signals <span class="hint" id="sig-count"></span></h2>
+          <div class="tablewrap">
+            <table class="breakdown reg">
+              <thead><tr><th>Subgroup</th><th>Label</th><th>Chart</th><th>Test</th><th>What it means</th></tr></thead>
+              <tbody id="sig-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Subgroups</h2>
+          <div class="tablewrap">
+            <table class="breakdown reg">
+              <thead id="g-head"></thead>
+              <tbody id="g-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="card noprint">
+        <h2>Backup</h2>
+        <div class="errors" id="io-msg" role="status"></div>
+        <div class="btnrow">
+          <button class="btn ghost" id="backup" type="button">Download backup</button>
+          <label class="btn ghost filebtn">Restore backup<input type="file" id="restore" accept=".json,application/json"></label>
+        </div>
+        <p class="fine">Every characteristic is stored only in this browser (localStorage). Download a backup regularly and before clearing browser data.</p>
+      </section>
+
+      <section class="prose noprint">
+        <h2>How it works</h2>
+        <p>Each line you enter is one <strong>subgroup</strong>: <em>n</em> parts measured together, typically consecutive parts taken at a fixed interval. For every subgroup the tool computes its average <strong>X̄</strong> and range <strong>R</strong> (largest minus smallest). The centre lines are the grand average <strong>X̿</strong> and the average range <strong>R̄</strong>.</p>
+        <p>Control limits use the standard constants for the subgroup size: X-bar chart <code>X̿ ± A₂·R̄</code>, R chart <code>D₃·R̄</code> to <code>D₄·R̄</code>. These are limits of what the process itself does, worked out from your data — not your drawing tolerance. The constants are in the table below.</p>
+        <p><strong>Cp and Cpk</strong> use the <em>within-subgroup</em> standard deviation, estimated as <code>σ = R̄ ÷ d₂</code>: <code>Cp = (USL − LSL) ÷ 6σ</code>, <code>Cpk = min(USL − X̿, X̿ − LSL) ÷ 3σ</code>. <strong>Pp and Ppk</strong> use the same formulas with the <em>overall</em> sample standard deviation of every reading (n − 1 divisor), so they also include drift between subgroups. With only one spec limit, Cp and Pp are not defined and Cpk/Ppk use the one side you have.</p>
+        <p>Capability figures only describe a process that is <strong>in statistical control</strong>. If any test flags a signal, the verdict says so first: find the assignable cause, fix it, and re-collect or remove those subgroups before you quote Cpk to a customer.</p>
+        <details class="assumptions">
+          <summary>Control chart constants used</summary>
+          <div class="tablewrap">
+            <table class="breakdown reg" id="k-table">
+              <thead><tr><th>n</th><th class="num">A₂</th><th class="num">D₃</th><th class="num">D₄</th><th class="num">d₂</th></tr></thead>
+              <tbody id="k-rows"></tbody>
+            </table>
+          </div>
+          <p>The standard tabulated values (as printed in the AIAG SPC reference manual, ASTM E2587 and statistics texts). X-bar/R charts are used for subgroups of 2 to 10; for larger subgroups an X-bar/s chart is the usual choice, which this tool does not draw.</p>
+        </details>
+        <details class="assumptions">
+          <summary>The run tests (Nelson, 1984)</summary>
+          <ol id="rule-list"></ol>
+          <p>Zones are measured in sigma of the subgroup averages, <code>A₂·R̄ ÷ 3</code>. A signal is shown on the point that completes the pattern. A point exactly on the centre line breaks a run; two equal points in a row break a trend. Many customer manuals use a run of 7 instead of Nelson's 9 — set the length to match yours.</p>
+        </details>
+        <div class="note">A calculation aid, not a substitute for your customer's SPC requirements. Customers set which characteristics need SPC, the subgroup plan, and the minimum Cpk/Ppk — the defaults here (1.33 and 1.67) are common figures, but check your customer's manual and control plan. Capability is only meaningful if your gauge is adequate (MSA / gauge R&amp;R) and the data are roughly normal.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/spc.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

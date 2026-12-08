@@ -1,0 +1,6 @@
+{
+  "name": "spc-control-chart-cp-cpk-calculator",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
